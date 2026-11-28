@@ -277,8 +277,51 @@ jobs:
           }
           Write-Host "Release conforme au binaire eprouve : $mesure"
 
+      - name: Prepare artifact for SignPath
+        id: signpath-prep
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release | Out-Null
+          Copy-Item -LiteralPath .\\diskmap.exe -Destination .\\release\\diskmap.exe -Force
+
+      - name: Upload artifact for SignPath
+        id: signpath-artifact
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: diskmap-release-${{ github.run_number }}
+          path: release/diskmap.exe
+
+      - name: Submit to SignPath for signing
+        id: signpath
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: diskmap
+          signing-policy-slug: release-signing
+          artifact-configuration-slug: windows-exe
+          github-artifact-id: ${{ steps.signpath-artifact.outputs.artifact-id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      - name: Use signed binary if available
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        shell: pwsh
+        run: |
+          if (Test-Path -LiteralPath .\\signed\\diskmap.exe) {
+            Copy-Item -LiteralPath .\\signed\\diskmap.exe -Destination .\\diskmap.exe -Force
+            Write-Host 'Signed binary used.'
+          } else {
+            Write-Host 'Signed binary not found, using unsigned build.'
+          }
+
       - name: Sign release binary
         id: signature
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID == '' }}
         shell: pwsh
         env:
           CODE_SIGNING_PFX: ${{ secrets.CODE_SIGNING_PFX }}
