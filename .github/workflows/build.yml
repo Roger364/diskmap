@@ -1,5 +1,9 @@
 name: build
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [master]
@@ -13,6 +17,7 @@ jobs:
   # premier et que les sondes destructives eprouvaient celle du second.
   build:
     runs-on: windows-latest
+    timeout-minutes: 30
     # Le binaire grave son origine a la compilation : sans ce mot, la release
     # publiee dirait « agent NON DECLARE » — un livrable qui ne sait pas qui l'a
     # construit, ce qu'on a paye une fois.
@@ -55,6 +60,7 @@ jobs:
   windows:
     needs: build
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
 
@@ -160,6 +166,7 @@ jobs:
   sondes:
     needs: build
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
 
@@ -256,8 +263,10 @@ jobs:
     needs: [windows, sondes]
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: windows-latest
+    timeout-minutes: 30
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v7
 
@@ -283,7 +292,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path release | Out-Null
-          Copy-Item -LiteralPath .\\diskmap.exe -Destination .\\release\\diskmap.exe -Force
+          Copy-Item -LiteralPath .\diskmap.exe -Destination .\release\diskmap.exe -Force
 
       - name: Upload artifact for SignPath
         id: signpath-artifact
@@ -312,11 +321,11 @@ jobs:
         if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
         shell: pwsh
         run: |
-          if (Test-Path -LiteralPath .\\signed\\diskmap.exe) {
-            Copy-Item -LiteralPath .\\signed\\diskmap.exe -Destination .\\diskmap.exe -Force
+          if (Test-Path -LiteralPath .\signed\diskmap.exe) {
+            Copy-Item -LiteralPath .\signed\diskmap.exe -Destination .\diskmap.exe -Force
             Write-Host 'Signed binary used.'
           } else {
-            Write-Host 'Signed binary not found, using unsigned build.'
+            Write-Error 'SignPath produced no signed binary'; exit 1
           }
 
       - name: Sign release binary
@@ -380,7 +389,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: v0.1.${{ github.run_number }}
           SHA: ${{ github.sha }}
-          SIGNED: ${{ steps.signature.outputs.signed }}
+          SIGNED: ${{ steps.signpath.outcome == 'success' || steps.signature.outputs.signed == 'true' }}
           CERT_THUMBPRINT: ${{ steps.signature.outputs.thumbprint }}
         run: |
           git log -1 --pretty=%s | Out-File -FilePath notes.md -Encoding utf8
@@ -392,7 +401,11 @@ jobs:
           "SHA-256 de diskmap.exe : $empreinte" | Out-File -FilePath notes.md -Encoding utf8 -Append
           if ($env:SIGNED -eq 'true') {
             "Signé : oui" | Out-File -FilePath notes.md -Encoding utf8 -Append
-            "Empreinte du certificat : $env:CERT_THUMBPRINT" | Out-File -FilePath notes.md -Encoding utf8 -Append
+            if ($env:CERT_THUMBPRINT) {
+              "Empreinte du certificat : $env:CERT_THUMBPRINT" | Out-File -FilePath notes.md -Encoding utf8 -Append
+            } else {
+              "Signé via SignPath." | Out-File -FilePath notes.md -Encoding utf8 -Append
+            }
           } else {
             "Signé : non (release unsigned, aucun certificat configuré)" |
               Out-File -FilePath notes.md -Encoding utf8 -Append
