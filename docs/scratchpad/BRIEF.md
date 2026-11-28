@@ -1,6 +1,6 @@
 # Brief d'audit — <sujet>
 
-> Modèle. Copier dans `scratchpad/BRIEF.md`, remplir les `<…>`, laisser le reste.
+> Modèle. Copier dans `docs/scratchpad/BRIEF.md`, remplir les `<…>`, laisser le reste.
 > Un auditeur qui n'a que ce fichier et le dépôt doit pouvoir travailler.
 
 **Plage :** `<base>..<head>` — N commits, F fichiers, +X / −Y
@@ -44,7 +44,7 @@ dérive-les du code ou d'une fixture.
 Verdict global ; défauts **S1/S2/S3** avec `fichier:ligne`, reproduction minimale et
 diff proposé **non appliqué** ; section « non vérifié » explicite.
 
-Rapport : `scratchpad/AUDIT-<AAAA-MM-JJ>-<auditeur>.md`
-Registre : ajouter une ligne dans `scratchpad/AUDITS.md` (voir le modèle).
+Rapport : `docs/scratchpad/AUDIT-<AAAA-MM-JJ>-<auditeur>.md`
+Registre : ajouter une ligne dans `docs/scratchpad/AUDITS.md` (voir le modèle).
 
 <!-- Modèle de brief — copié depuis .hermes/handoff/BRIEF-TEMPLATE.md -->
