@@ -19,3 +19,7 @@
 # cette ligne ne change aucun octel de contenu — elle supprime seulement la
 # classe entiere du defaut, plutot qu'un cas a la fois.
 * text=auto eol=lf
+
+# GitHub Linguist : le moteur est en Rust. Les sondes JavaScript du harnais de
+# test ne doivent pas fausser le decompte de langage du depot.
+tests/sondes/** linguist-vendored=true
