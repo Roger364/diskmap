@@ -1,6 +1,6 @@
 # diskmap
 
-> [🇬🇧 English](README.md) · 🇫🇷 Français (résumé)
+> [🇬🇧 English (default)](README.md) · 🇫🇷 Français (résumé)
 
 ![Vue d’ensemble de diskmap](docs/screenshots/diskmap-overview.png)
 
