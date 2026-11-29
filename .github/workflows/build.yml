@@ -8,6 +8,11 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version semver (x.y.z)'
+        required: true
 
 jobs:
   # Un seul binaire pour tout le pipeline. Les jobs qui l'eprouvent ne
@@ -261,7 +266,7 @@ jobs:
   # un echec du filet, c'est le scenario qu'on a deja paye une fois.
   release:
     needs: [windows, sondes]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
     timeout-minutes: 30
     permissions:
@@ -269,6 +274,21 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v7
+
+      - name: Determine version
+        id: version
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            version="${{ inputs.version }}"
+          else
+            version="0.1.${{ github.run_number }}"
+          fi
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::Invalid version: $version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Recuperer le binaire eprouve
         uses: actions/download-artifact@v8
@@ -387,7 +407,7 @@ jobs:
       - name: Publier la release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: v0.1.${{ github.run_number }}
+          TAG: v${{ steps.version.outputs.version }}
           SHA: ${{ github.sha }}
           SIGNED: ${{ steps.signpath.outcome == 'success' || steps.signature.outputs.signed == 'true' }}
           CERT_THUMBPRINT: ${{ steps.signature.outputs.thumbprint }}
@@ -414,3 +434,14 @@ jobs:
             Out-File -FilePath notes.md -Encoding utf8 -Append
           gh release create $env:TAG .\diskmap.exe --title "$env:TAG ($($env:SHA.Substring(0,7)))" --notes-file notes.md
 
+
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run cargo audit
+        run: |
+          cargo install cargo-audit
+          cargo audit
