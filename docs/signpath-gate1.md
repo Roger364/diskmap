@@ -91,7 +91,7 @@ garde 403 de l'application.
 | Slug | Purpose | Certificat | Soumetteurs | Approbation | Origine |
 |---|---|---|---|---|---|
 | `test-signing` | test | certificat de test | CI uniquement | aucune | non requise |
-| `release-signing` | release | certificat de release | CI uniquement | 1 approbation de Ro | vérifiée, branche `master` |
+| `release-signing` | release | certificat de release | CI uniquement | 1 approbation de Ro | vérifiée, branche `main` |
 
 ### Configuration d'artefact
 
@@ -122,7 +122,7 @@ Point à vérifier lors de la création dans SignPath : la façon dont l'interfa
 
 ## Preuves du 22/11/2026 — release v0.1.115 (première build avec ressources PE)
 
-PR #3 fusionnée le 2026-11-22T05:13:25Z → `master` = `9c7f08c`
+PR #3 fusionnée le 2026-11-22T05:13:25Z → `main` = `9c7f08c`
 (`Merge pull request #3 from Roger364/prep/gate1-preuves`). Run 44988460699 :
 `build`, `windows`, `sondes`, `release` = `success`.
 
@@ -141,8 +141,8 @@ Binaire de référence : asset `diskmap.exe` de la release **v0.1.115**, commit
 
 Le binaire envoyé en `test-signing` (A11) puis resoumis en `release-signing`
 est l'asset de la **v0.1.117** : c'est la dernière release et elle correspond à
-`master`. PR #4 (docs seulement : `signpath-eligibility.md` +1/−1,
-`signpath-gate1.md` +21/−0) fusionnée le 2026-11-22T05:59:57Z → `master` =
+`main`. PR #4 (docs seulement : `signpath-eligibility.md` +1/−1,
+`signpath-gate1.md` +21/−0) fusionnée le 2026-11-22T05:59:57Z → `main` =
 `f192e3d` ; run
 [44991750829](https://github.com/Roger364/diskmap/actions/runs/44991750829) :
 `build`, `windows`, `sondes`, `release` = `success` ; release

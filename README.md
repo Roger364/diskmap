@@ -21,7 +21,7 @@ next section describes, on Windows, and it has been measured on one machine.
   may show a SmartScreen warning on first run, and antivirus heuristics dislike
   unsigned executables that walk an entire disk. The release CI signs and
   verifies the binary when both signing secrets are set; see *Build and run*.
-- **There is no installer.** Every push on `master` that passes the CI publishes a
+- **There is no installer.** Every push on `main` that passes the CI publishes a
   tagged release with the Windows binary attached, so you can download a tested
   build from the Releases page without installing anything. The binary is taken
   from the job's artifact rather than rebuilt: what you download is the one that
@@ -1508,7 +1508,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io/), certifi
   binary; diskmap's own identity is carried by the repository, the commit hash
   embedded in the binary (`diskmap.exe --version`) and the published SHA-256.
 - **Team structure (solo project):** the maintainer (Roger364) holds all three
-  roles — **author** (commits to `master`), **reviewer** (reviews pull requests)
+  roles — **author** (commits to `main`), **reviewer** (reviews pull requests)
   and **approver** (approves signing requests in the SignPath dashboard). This is
   stated explicitly because SignPath requires the roles to be named.
 - **MFA:** enabled on the GitHub account (Roger364) as of 2026-11-22; will be

@@ -6,7 +6,7 @@ concurrency:
 
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
 
 jobs:
@@ -261,7 +261,7 @@ jobs:
   # un echec du filet, c'est le scenario qu'on a deja paye une fois.
   release:
     needs: [windows, sondes]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: windows-latest
     timeout-minutes: 30
     permissions:
