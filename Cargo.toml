@@ -1,6 +1,6 @@
 [package]
 name = "diskmap"
-version = "0.1.0"
+version = "0.1.146"  # aligned with published tag v0.1.146
 edition = "2021"
 description = "Explorateur d'espace disque : taille et date des dossiers/fichiers, triable"
 
