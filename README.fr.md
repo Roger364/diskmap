@@ -2,6 +2,8 @@
 
 > [🇬🇧 English](README.md) · 🇫🇷 Français (résumé)
 
+![Vue d’ensemble de diskmap](docs/screenshots/diskmap-overview.png)
+
 Explorateur d’espace disque pour Windows : taille, dernière activité, suppression réversible par défaut.
 
 ## En bref
