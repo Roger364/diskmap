@@ -2,6 +2,8 @@
 
 > 🇬🇧 English (default) · [🇫🇷 Français](README.fr.md)
 
+![Diskmap overview](docs/screenshots/diskmap-overview.png)
+
 A disk space explorer for Windows: for every volume, the size and date of
 folders **and** files, sortable, with tree navigation and a global search.
 
