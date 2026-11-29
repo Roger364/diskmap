@@ -36,7 +36,7 @@ ships as a single portable executable.
   from v0.1.117 (commit hash embedded by `build.rs`), and its sha256 is
   recalculated before the signing request.
 - CI: GitHub Actions (`build`, `windows`, `sondes`, `release`) green on every
-  push to master; 25/25 probes green; 66 Rust tests.
+  push to main; 25/25 probes green; 66 Rust tests.
 - Source: https://github.com/Roger364/diskmap (public, MIT).
 - Security: SECURITY.md documents 15 security findings and their fixes; 25
   acceptance probes cover host, CSRF, elevation, filet, deletion, reversibility.
@@ -88,12 +88,12 @@ repository.
 | Description | diskmap is a disk space explorer for Windows. For every volume it shows the size and last-activity date of folders and files, sortable, with tree navigation, a treemap and a global search; the scan is written in Rust and runs in parallel. A local HTTP server serves a single-page interface, so nothing leaves the machine. Deletion is guarded: a full dry run first, a one-shot token, the Recycle Bin by default where one exists, protected paths, and an audit log — a file that was not previewed cannot be deleted. |
 | Reputation | Early-stage, solo-maintained project, two months old: the evidence is a public, reproducible release history rather than reach. 51 releases since 2026-09-25, each built and tested by GitHub Actions from the tagged commit and published with the SHA-256 of the uploaded `diskmap.exe`; the binary embeds its commit hash, so a download can be traced back to a commit. GitHub records 67 downloads of the asset. No third-party coverage (articles, community threads) to cite yet. |
 | Maintainer Type | Individual |
-| Build System | GitHub Actions — `https://github.com/Roger364/diskmap/blob/master/.github/workflows/build.yml` |
+| Build System | GitHub Actions — `https://github.com/Roger364/diskmap/blob/main/.github/workflows/build.yml` |
 | First Name / Last Name | the maintainer's legal name (account holder) |
 | Email | the maintainer's address, used for the account and notifications |
 | Company Name | empty (individual) |
 | Primary Discovery Channel | maintainer only — if the route was the promptbox `SIGNPATH.md` template, the honest answer is *GitHub repository* |
-| Please specify the exact source | the exact URL if the channel was a page, e.g. `https://github.com/sebbourgeois/promptbox/blob/master/docs/SIGNPATH.md` — to confirm, do not guess |
+| Please specify the exact source | the exact URL if the channel was a page, e.g. `https://github.com/sebbourgeois/promptbox/blob/main/docs/SIGNPATH.md` — to confirm, do not guess |
 
 ### Why this Download URL
 
