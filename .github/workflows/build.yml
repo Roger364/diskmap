@@ -317,7 +317,7 @@ jobs:
       - name: Upload artifact for SignPath
         id: signpath-artifact
         if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: diskmap-release-${{ github.run_number }}
           path: release/diskmap.exe
