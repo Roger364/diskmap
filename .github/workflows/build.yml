@@ -312,38 +312,103 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path release | Out-Null
-          Copy-Item -LiteralPath .\diskmap.exe -Destination .\release\diskmap.exe -Force
+          Copy-Item -LiteralPath .\diskmap.exe -Destination ".\release\diskmap-${{ steps.version.outputs.version }}.exe" -Force
 
-      - name: Upload artifact for SignPath
+      # L'action officielle signpath/github-action-submit-signing-request exige
+      # un « trusted build system » : sur l'abonnement OSS elle echoue avec
+      # « Trusted build system is not allowed to log into the organization ».
+      # On passe donc par l'API REST, comme ramscope (commit e856e4d).
+      #
+      # `upload-artifact` empaquette en ZIP : c'est cette archive qui part, et
+      # la configuration d'artefact `windows-exe` la declare comme `<zip-file>`
+      # contenant un `*.exe` a signer.
+      # Le nom DANS l'archive doit satisfaire l'include `diskmap-*.exe` de la
+      # configuration SignPath : un `diskmap.exe` nu ne serait pas signe.
+      - name: Zip artifact for SignPath
         id: signpath-artifact
         if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: diskmap-release-${{ github.run_number }}
-          path: release/diskmap.exe
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:GITHUB_WORKSPACE "release\diskmap-${{ steps.version.outputs.version }}.zip"
+          Compress-Archive -Path ".\release\diskmap-${{ steps.version.outputs.version }}.exe" -DestinationPath $zip -Force
+          Get-Item -LiteralPath $zip | Select-Object FullName, Length | Format-List
 
-      - name: Submit to SignPath for signing
+
+      - name: Submit to SignPath (REST API)
         id: signpath
         if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
-        uses: signpath/github-action-submit-signing-request@v1
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: diskmap
-          signing-policy-slug: release-signing
-          artifact-configuration-slug: windows-exe
-          github-artifact-id: ${{ steps.signpath-artifact.outputs.artifact-id }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          wait-for-completion: true
-          output-artifact-directory: signed
+        shell: bash
+        run: |
+          ORG="${{ vars.SIGNPATH_ORGANIZATION_ID }}"
+          TOKEN="${{ secrets.SIGNPATH_API_TOKEN }}"
+          VERSION="${{ steps.version.outputs.version }}"
+          ZIP="release/diskmap-${VERSION}.zip"
+          curl -s -D /tmp/headers.txt -o /tmp/submit.json -w "\nHTTP:%{http_code}\n" \
+            -H "Authorization: Bearer $TOKEN" \
+            -F "projectSlug=diskmap" \
+            -F "signingPolicySlug=release-signing" \
+            -F "artifactConfigurationSlug=windows-exe" \
+            -F "artifact=@${ZIP}" \
+            "https://app.signpath.io/Api/v1/${ORG}/SigningRequests/SubmitWithArtifact"
+          echo "--- headers ---"; cat /tmp/headers.txt
+          echo "--- response ---"; cat /tmp/submit.json
+          LOC=$(grep -i '^Location:' /tmp/headers.txt | tr -d '\r' | sed 's/Location: //i')
+          echo "location=$LOC" >> "$GITHUB_OUTPUT"
+          SRID=$(echo "$LOC" | sed 's#.*/##')
+          echo "sr_id=$SRID" >> "$GITHUB_OUTPUT"
+          echo "Signing request: $SRID"
+
+      - name: Wait for signing
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        shell: bash
+        run: |
+          ORG="${{ vars.SIGNPATH_ORGANIZATION_ID }}"
+          TOKEN="${{ secrets.SIGNPATH_API_TOKEN }}"
+          SRID="${{ steps.signpath.outputs.sr_id }}"
+          done_ok=0
+          for i in $(seq 1 90); do
+            resp=$(curl -s -H "Authorization: Bearer $TOKEN" \
+              "https://app.signpath.io/Api/v1/${ORG}/SigningRequests/${SRID}")
+            echo "$resp" | head -c 300; echo ""
+            status=$(echo "$resp" | grep -o '"status":"[^"]*"' | head -1 | sed 's/.*:"//;s/"//')
+            echo "status=$status"
+            case "$status" in
+              *Completed*) done_ok=1; break ;;
+              *Failed*|*Rejected*|*Canceled*) echo "::error::Signing failed: $status"; exit 1 ;;
+            esac
+            sleep 10
+          done
+          if [ "$done_ok" != "1" ]; then
+            echo "::error::Signing did not complete within 15 minutes"
+            exit 1
+          fi
+
+      - name: Download signed artifact
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        shell: bash
+        run: |
+          ORG="${{ vars.SIGNPATH_ORGANIZATION_ID }}"
+          TOKEN="${{ secrets.SIGNPATH_API_TOKEN }}"
+          SRID="${{ steps.signpath.outputs.sr_id }}"
+          curl -s -H "Authorization: Bearer $TOKEN" -o signed.zip \
+            "https://app.signpath.io/Api/v1/${ORG}/SigningRequests/${SRID}/SignedArtifact"
+          ls -l signed.zip
+          mkdir -p signed
+          powershell -Command "Expand-Archive -Path 'signed.zip' -DestinationPath 'signed' -Force"
+          find signed -type f
+          SIGNED_EXE=$(find signed -name '*.exe' | head -1)
+          echo "Signed exe: $SIGNED_EXE"
+          test -n "$SIGNED_EXE"
 
       - name: Use signed binary if available
         if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
         shell: pwsh
         run: |
-          if (Test-Path -LiteralPath .\signed\diskmap.exe) {
-            Copy-Item -LiteralPath .\signed\diskmap.exe -Destination .\diskmap.exe -Force
-            Write-Host 'Signed binary used.'
+          $signe = Get-ChildItem -LiteralPath .\signed -Filter '*.exe' -Recurse |
+            Select-Object -First 1
+          if ($signe) {
+            Copy-Item -LiteralPath $signe.FullName -Destination .\diskmap.exe -Force
+            Write-Host "Signed binary used: $($signe.Name)"
           } else {
             Write-Error 'SignPath produced no signed binary'; exit 1
           }
