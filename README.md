@@ -8,7 +8,7 @@
 
 **diskmap** is a Windows disk-space explorer (Rust): sizes, last activity, reversible deletion by default, no kernel driver.
 
-- **Install**: download the signed `.exe` from [Releases](https://github.com/Roger364/diskmap/releases) or build with `cargo build --release`.
+- **Install**: download the `.exe` from [Releases](https://github.com/Roger364/diskmap/releases) or build with `cargo build --release`.
 - **Try it**: run `diskmap.exe`, scan a folder, sort by size/date, delete to Recycle Bin (reversible).
 - **Limits**: read-only by default; no cloud; gains never invented. See `SECURITY.md` and `SAFETY.md`.
 - **Docs below**: engineering journal, probes, safety notes (kept for reproducibility).
